@@ -1094,6 +1094,25 @@
     text-decoration: underline;
     margin-right: 0.5rem;
   }
+  /* 参照リンクの折りたたみ(6件以上のとき、先頭5件の後ろ。entry_render.LINKS_VISIBLE)。JS無しの details。
+     リンクと同じ行の流れに置き、開くと残りのリンクが続けて並ぶ */
+  .source-links-more,
+  .source-links-more > summary {
+    display: inline;
+  }
+  .source-links-more-toggle {
+    cursor: pointer;
+    color: var(--indigo-deep);
+    font-size: inherit;
+    text-decoration: underline dotted;
+    margin-right: 0.5rem;
+    list-style: none;
+  }
+  .source-links-more-toggle::-webkit-details-marker { display: none; }
+  .source-links-more-toggle::before { content: "▸ "; }
+  .source-links-more[open] > .source-links-more-toggle::before { content: "▾ "; }
+  .source-links-more-toggle:hover { background: var(--tint-indigo-12); border-radius: 2px; }
+  .source-links-more-toggle:focus-visible { outline: 2px solid var(--indigo); outline-offset: 2px; border-radius: 2px; }
   .icon-inline-source {
     width: 1em;
     height: 1em;
