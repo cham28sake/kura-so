@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ja"><title>天郷醸造所 新着 - クラフトサケ情報倉庫</title><subtitle>天郷醸造所の新着情報(非公式ファンサイト)</subtitle><id>https://cham28sake.github.io/kura-so/feed/amanosato.xml</id><link rel="alternate" type="text/html" href="https://cham28sake.github.io/kura-so/brewery/amanosato.html"/><link rel="self" type="application/atom+xml" href="https://cham28sake.github.io/kura-so/feed/amanosato.xml"/><updated>2026-12-16T00:00:00+09:00</updated><author><name>クラフトサケ情報倉庫(非公式)</name></author><entry><title>天郷醸造所の取扱店が更新(追加1店・削除4店)</title><link rel="alternate" href="https://amanosato-sake.com/1-2#stockists-20261216"/><id>tag:cham28sake.github.io,2026:kura-so/amanosato-261216-01</id><published>2026-12-16T00:00:00+09:00</published><updated>2026-12-16T00:00:00+09:00</updated><summary type="text">天郷醸造所の取扱店ページで、買える店の削除が3店、飲める店の追加が1店・削除が1店あった。
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ja"><title>天郷醸造所 新着 - クラフトサケ情報倉庫</title><subtitle>天郷醸造所の新着情報(非公式ファンサイト)</subtitle><id>https://cham28sake.github.io/kura-so/feed/amanosato.xml</id><link rel="alternate" type="text/html" href="https://cham28sake.github.io/kura-so/brewery/amanosato.html"/><link rel="self" type="application/atom+xml" href="https://cham28sake.github.io/kura-so/feed/amanosato.xml"/><updated>2026-12-20T00:00:00+09:00</updated><author><name>クラフトサケ情報倉庫(非公式)</name></author><entry><title>天郷醸造所の取扱店に「sakejump takanawa」「NINJA TOKYO」が加わった</title><link rel="alternate" href="https://amanosato-sake.com/1-2#stockists-20261220"/><id>tag:cham28sake.github.io,2026:kura-so/amanosato-261220-01</id><published>2026-12-20T00:00:00+09:00</published><updated>2026-12-20T00:00:00+09:00</updated><summary type="text">天郷醸造所の取扱店ページで、買える店の追加が1店、飲める店の追加が1店あった。
+買える店（追加）
+東京都
+・sakejump takanawa
+
+飲める店（追加）
+東京都
+・NINJA TOKYO</summary><category term="brewery_news" label="醸造所ニュース"/></entry>
+<entry><title>天郷醸造所の取扱店が更新(追加1店・削除4店)</title><link rel="alternate" href="https://amanosato-sake.com/1-2#stockists-20261216"/><id>tag:cham28sake.github.io,2026:kura-so/amanosato-261216-01</id><published>2026-12-16T00:00:00+09:00</published><updated>2026-12-16T00:00:00+09:00</updated><summary type="text">天郷醸造所の取扱店ページで、買える店の削除が3店、飲める店の追加が1店・削除が1店あった。
 買える店（削除）
 福岡県
 ・141酒店
