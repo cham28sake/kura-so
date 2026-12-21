@@ -1610,7 +1610,23 @@
   .stores-brewery-pick { flex: 1 1 100%; min-width: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 0.35rem 0.7rem; }
   .stores-brewery-pick > summary { cursor: pointer; color: var(--ink); overflow-wrap: anywhere; }
   .stores-brewery-picked { font-weight: 700; margin-left: 0.3rem; }
-  .stores-brewery-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(13rem, 100%), 1fr)); gap: 0.35rem 0.8rem; max-height: 15rem; overflow-y: auto; margin: 0.5rem 0; padding: 0.1rem; }
+  .stores-brewery-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(13rem, 100%), 1fr)); gap: 0.35rem 0.8rem; max-height: 15rem; overflow-y: auto; padding: 0.1rem; scroll-padding: 3.2rem 0; overscroll-behavior: contain; }
+  /* 一覧の上下に続きがある間だけ、端をぼかして知らせる(スマホはスクロールバーが見えない。2026-12-21、ユーザー決定)。押す・動かすのは邪魔しない。
+     scroll-padding は、キーボードで移ったチェックがぼかしに隠れないように(ぼかしの高さと同じ) */
+  .stores-brewery-scroll { position: relative; margin: 0.5rem 0; }
+  .stores-brewery-fade { position: absolute; left: 0; right: 0; height: 3.2rem; display: flex; justify-content: center; pointer-events: none; color: var(--indigo-deep); font-size: 0.78rem; transition: opacity 0.15s; }
+  .stores-brewery-fade.is-top { top: 0; align-items: flex-start; background: linear-gradient(var(--surface) 25%, transparent); }
+  .stores-brewery-fade.is-bottom { bottom: 0; align-items: flex-end; background: linear-gradient(transparent, var(--surface) 75%); }
+  .stores-brewery-fade.is-off { opacity: 0; }
+  .stores-brewery-match { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.5rem; margin: 0.55rem 0; padding-top: 0.5rem; border-top: 1px solid var(--line); }
+  .stores-seg { display: inline-flex; border: 1px solid var(--indigo); border-radius: 8px; overflow: hidden; }
+  .stores-seg button { font: inherit; font-size: 0.8rem; border: 0; background: none; color: var(--indigo-deep); padding: 0.3rem 0.7rem; cursor: pointer; }
+  .stores-seg button + button { border-left: 1px solid var(--indigo); }
+  .stores-seg button[aria-pressed="true"] { background: var(--indigo); color: var(--surface); font-weight: 700; }
+  .stores-seg button:focus-visible { outline: 2px solid var(--indigo-deep); outline-offset: -4px; }
+  .stores-seg button[aria-pressed="true"]:focus-visible { outline-color: var(--surface); }
+  .stores-brewery-match.is-disabled { opacity: 0.5; }
+  .stores-brewery-match.is-disabled button { cursor: default; }
   .stores-brewery-options .stores-check { align-items: baseline; }
   #stores-brewery-clear:disabled { opacity: 0.5; cursor: default; }
 
@@ -1671,7 +1687,13 @@
       </div>
       <div class="stores-filter-row">
         <details class="stores-brewery-pick"><summary>醸造所:<span class="stores-brewery-picked" id="stores-brewery-picked">すべて</span></summary>
-          <div class="stores-brewery-options" role="group" aria-label="醸造所(複数選べます。どれか1つを扱う店を出します)"><label class="stores-check"><input type="checkbox" data-filter="brewery" value="konohanano"> 木花之醸造所</label><label class="stores-check"><input type="checkbox" data-filter="brewery" value="haccoba"> haccoba</label><label class="stores-check"><input type="checkbox" data-filter="brewery" value="librom"> LIBROM</label><label class="stores-check"><input type="checkbox" data-filter="brewery" value="ine_to_agave"> 稲とアガベ</label><label class="stores-check"><input type="checkbox" data-filter="brewery" value="lagoon"> LAGOON BREWERY</label><label class="stores-check"><input type="checkbox" data-filter="brewery" value="happytaro"> ハッピー太郎醸造所</label><label class="stores-check"><input type="checkbox" data-filter="brewery" value="hiraroku"> 平六醸造</label><label class="stores-check"><input type="checkbox" data-filter="brewery" value="pukupuku"> ぷくぷく醸造</label><label class="stores-check"><input type="checkbox" data-filter="brewery" value="adachi_noujo"> 足立農醸</label><label class="stores-check"><input type="checkbox" data-filter="brewery" value="hajimari"> はじまりの学校</label><label class="stores-check"><input type="checkbox" data-filter="brewery" value="sakenova"> SAKENOVA BREWERY</label><label class="stores-check"><input type="checkbox" data-filter="brewery" value="iyasaka"> 弥栄醸造</label><label class="stores-check"><input type="checkbox" data-filter="brewery" value="linne"> LINNÉ</label><label class="stores-check"><input type="checkbox" data-filter="brewery" value="fermenteria"> SENDAI STATION BREWERY Fermenteria</label><label class="stores-check"><input type="checkbox" data-filter="brewery" value="amanosato"> 天郷醸造所</label><label class="stores-check"><input type="checkbox" data-filter="brewery" value="kyoto_mead"> 京都蜂蜜酒醸造所</label><label class="stores-check"><input type="checkbox" data-filter="brewery" value="heartrock"> 秋保ハートロックサケ</label><label class="stores-check"><input type="checkbox" data-filter="brewery" value="shinbashi_ubu"> 新橋クラフトサケ醸造所 UBU</label></div>
+          <div class="stores-brewery-scroll">
+            <div class="stores-brewery-options" id="stores-brewery-options" role="group" aria-label="醸造所(複数選べます)"><label class="stores-check"><input type="checkbox" data-filter="brewery" value="konohanano"> 木花之醸造所</label><label class="stores-check"><input type="checkbox" data-filter="brewery" value="haccoba"> haccoba</label><label class="stores-check"><input type="checkbox" data-filter="brewery" value="librom"> LIBROM</label><label class="stores-check"><input type="checkbox" data-filter="brewery" value="ine_to_agave"> 稲とアガベ</label><label class="stores-check"><input type="checkbox" data-filter="brewery" value="lagoon"> LAGOON BREWERY</label><label class="stores-check"><input type="checkbox" data-filter="brewery" value="happytaro"> ハッピー太郎醸造所</label><label class="stores-check"><input type="checkbox" data-filter="brewery" value="hiraroku"> 平六醸造</label><label class="stores-check"><input type="checkbox" data-filter="brewery" value="pukupuku"> ぷくぷく醸造</label><label class="stores-check"><input type="checkbox" data-filter="brewery" value="adachi_noujo"> 足立農醸</label><label class="stores-check"><input type="checkbox" data-filter="brewery" value="hajimari"> はじまりの学校</label><label class="stores-check"><input type="checkbox" data-filter="brewery" value="sakenova"> SAKENOVA BREWERY</label><label class="stores-check"><input type="checkbox" data-filter="brewery" value="iyasaka"> 弥栄醸造</label><label class="stores-check"><input type="checkbox" data-filter="brewery" value="linne"> LINNÉ</label><label class="stores-check"><input type="checkbox" data-filter="brewery" value="fermenteria"> SENDAI STATION BREWERY Fermenteria</label><label class="stores-check"><input type="checkbox" data-filter="brewery" value="amanosato"> 天郷醸造所</label><label class="stores-check"><input type="checkbox" data-filter="brewery" value="kyoto_mead"> 京都蜂蜜酒醸造所</label><label class="stores-check"><input type="checkbox" data-filter="brewery" value="heartrock"> 秋保ハートロックサケ</label><label class="stores-check"><input type="checkbox" data-filter="brewery" value="shinbashi_ubu"> 新橋クラフトサケ醸造所 UBU</label></div>
+            <div class="stores-brewery-fade is-top is-off" aria-hidden="true">▲ 上にもあります</div>
+            <div class="stores-brewery-fade is-bottom is-off" aria-hidden="true">▼ 下にもあります</div>
+          </div>
+          <div class="stores-brewery-match"><span id="stores-brewery-match-label">複数選んだとき</span>
+            <span class="stores-seg" role="group" aria-labelledby="stores-brewery-match-label"><button type="button" data-match="any" aria-pressed="true" disabled>どれか（OR）</button><button type="button" data-match="all" aria-pressed="false" disabled>すべて（AND）</button></span></div>
           <button type="button" class="stores-fold-btn" id="stores-brewery-clear" disabled>選択を消す</button>
         </details>
       </div>
@@ -3423,10 +3445,31 @@
     if (!map) { return; }
     map.closePopup();
     pins.clearLayers();
-    pins.addLayers(placed.map(marker));
     say(placed.length ? "" : shown.length ? "条件に合う店は、どれも位置が分かりません" : "条件に合う店はありません");
-    if (placed.length) {  // 0件のときは、表示範囲を動かさない
-      map.fitBounds(L.latLngBounds(near.map(function (s) { return [Number(s.getAttribute("data-lat")), Number(s.getAttribute("data-lng"))]; })), { padding: [28, 28], maxZoom: 15, animate: false });
+    if (placed.length) { fit(placed.map(marker), near.map(function (s) { return [Number(s.getAttribute("data-lat")), Number(s.getAttribute("data-lng"))]; })); }  // 0件のときは、表示範囲を動かさない
+  }
+  // ピンを全部出して、範囲を合わせる。右上の拡大・縮小ボタンに重なるピン(まとまり)があるときだけ、右か上の余白をボタンの分だけ広げてやり直す
+  function fit(markers, points) {
+    var frameBox = canvas.getBoundingClientRect();
+    var control = canvas.querySelector(".leaflet-control-zoom").getBoundingClientRect();
+    var left = control.left - frameBox.left - 22;  // 22 は、まとまりの丸の半分と少しの間
+    var bottom = control.bottom - frameBox.top + 22;
+    function show(right, top) {
+      pins.clearLayers();
+      map.fitBounds(L.latLngBounds(points), { paddingTopLeft: [28, top], paddingBottomRight: [right, 28], maxZoom: 15, animate: false });
+      pins.addLayers(markers);  // 範囲を合わせてから足す(まとまりが、その拡大の段階のものになる)
+      return !markers.some(function (pin) {
+        var at = map.latLngToContainerPoint((pins.getVisibleParent(pin) || pin).getLatLng());
+        return at.x > left && at.x < canvas.clientWidth && at.y > 0 && at.y < bottom;
+      });
+    }
+    if (show(28, 28)) { return; }
+    var zoom = map.getZoom();
+    var side = canvas.clientWidth - left;
+    var ways = [[side, 28], [28, bottom], [side, bottom]];
+    // 日本が小さくならない(同じ拡大の段階の)ものを先に選ぶ。無ければ、重ならない最初のもの
+    if (!ways.some(function (way) { return show(way[0], way[1]) && map.getZoom() === zoom; })) {
+      ways.some(function (way) { return show(way[0], way[1]); });
     }
   }
   function start() {
@@ -3482,14 +3525,16 @@
   var result = document.getElementById("stores-result");
   var prefs = Array.prototype.slice.call(document.querySelectorAll(".stores-pref"));
   var initiallyOpen = prefs.map(function (p) { return p.open; });
-  var state = { kind: "", breweries: [], product: "", source: "", recent: false, limited: false };
+  var state = { kind: "", breweries: [], all: false, product: "", source: "", recent: false, limited: false };
   var recentItems = Array.prototype.slice.call(document.querySelectorAll(".recent-item"));
   var productRows = Array.prototype.slice.call(document.querySelectorAll(".product-row"));
   var recentExpanded = false;
   var params = new URLSearchParams(window.location.search);
   var breweryBoxes = Array.prototype.slice.call(form.querySelectorAll('input[data-filter="brewery"]'));
+  var matchButtons = Array.prototype.slice.call(form.querySelectorAll("[data-match]"));
   var wanted = (params.get("brewery") || "").split(",");  // 1つ(醸造所ページからのリンク)か、コンマ区切りで複数
   state.breweries = breweryBoxes.map(function (b) { return b.value; }).filter(function (slug) { return wanted.indexOf(slug) !== -1; });
+  state.all = params.get("match") === "all" && state.breweries.length > 1;
   if (["buy", "drink", "both"].indexOf(params.get("kind")) !== -1) { state.kind = params.get("kind"); }
   var productSelect = form.querySelector('select[data-filter="product"]');
   var wantedProduct = params.get("product") || "";
@@ -3502,10 +3547,14 @@
 
   function words(el, name) { return (el.getAttribute(name) || "").split(" ").filter(Boolean); }
   function picked(slug) { return !state.breweries.length || state.breweries.indexOf(slug) !== -1; }  // 選んだ醸造所のどれか(選んでいなければ全部)
-  function has(el, name) { return words(el, name).some(picked); }
+  function matchAll() { return state.all && state.breweries.length > 1; }  // 「すべて(AND)」が効くのは、2つ以上選んだときだけ(1つに減っても、選んだことは覚えておく)
+  function has(el, name) {
+    var list = words(el, name);
+    return matchAll() ? state.breweries.every(function (slug) { return list.indexOf(slug) !== -1; }) : list.some(picked);
+  }
   function listHas(el, name, value) { return !value || words(el, name).indexOf(value) !== -1; }
   function kindHas(el, name) { return state.kind === "both" ? listHas(el, name, "buy") && listHas(el, name, "drink") : listHas(el, name, state.kind); }
-  function breweryHas(el) { return !state.breweries.length || has(el, "data-brewery"); }
+  function breweryHas(el) { return !state.breweries.length || words(el, "data-brewery").some(picked); }  // 投稿・商品は1件が1つの醸造所のものなので、「すべて」でも、どれかに当たるものを出す
   function matchesRecent(el) {
     return breweryHas(el) && kindHas(el, "data-kind") && listHas(el, "data-products", state.product)
       && (!state.source || el.getAttribute("data-source") === state.source) && (!state.limited || el.hasAttribute("data-limited"));
@@ -3556,6 +3605,10 @@
       });
       var wantedKinds = state.kind === "both" ? ["buy", "drink"] : state.kind ? [state.kind] : [];
       if (!tokens.length || !wantedKinds.every(function (kind) { return tokens.some(function (part) { return part[1] === kind; }); })) { return false; }
+      // すべて(AND): 選んだ醸造所のどれもが、この店にあること(買える・飲めるを選んでいれば、その種類で。両方は、店全体で両方あればよい)
+      if (matchAll() && !state.breweries.every(function (slug) {
+        return tokens.some(function (part) { return part[0] === slug && (!state.kind || state.kind === "both" || part[1] === state.kind); });
+      })) { return false; }
     }
     if (state.recent && !has(el, "data-recent")) { return false; }
     if (state.limited && !has(el, "data-limited")) { return false; }
@@ -3587,7 +3640,7 @@
     });
     recount("region");
     recount("muni");
-    var onlyBrewery = state.breweries.length && !state.kind && !state.source && !state.recent && !state.limited;
+    var onlyBrewery = state.breweries.length && !matchAll() && !state.kind && !state.source && !state.recent && !state.limited;
     var storesNone = document.getElementById("stores-none");
     if (storesNone) { storesNone.hidden = total !== 0; }
     Array.prototype.forEach.call(document.querySelectorAll(".stores-fold-bar"), function (bar) { bar.hidden = total === 0; });
@@ -3597,7 +3650,12 @@
     Array.prototype.forEach.call(document.querySelectorAll(".stores-brewery-lists"), function (el) { el.hidden = state.breweries.indexOf(el.getAttribute("data-lists")) === -1; });
     breweryBoxes.forEach(function (box) { box.checked = state.breweries.indexOf(box.value) !== -1; });
     var chosen = breweryBoxes.filter(function (box) { return box.checked; });
-    document.getElementById("stores-brewery-picked").textContent = !chosen.length ? "すべて" : chosen.length === 1 ? chosen[0].parentNode.textContent.trim() : chosen.length + "つを選択中";
+    document.getElementById("stores-brewery-picked").textContent = !chosen.length ? "すべて" : chosen.length === 1 ? chosen[0].parentNode.textContent.trim() : chosen.length + "つを選択中" + (matchAll() ? "(すべてを扱う店)" : "");
+    matchButtons.forEach(function (button) {
+      button.disabled = chosen.length < 2;
+      button.setAttribute("aria-pressed", (button.getAttribute("data-match") === "all") === state.all ? "true" : "false");
+    });
+    form.querySelector(".stores-brewery-match").classList.toggle("is-disabled", chosen.length < 2);
     document.getElementById("stores-brewery-clear").disabled = !chosen.length;
     Array.prototype.forEach.call(form.querySelectorAll('button[data-filter="kind"]'), function (button) {
       var on = button.getAttribute("data-value") === state.kind;
@@ -3607,6 +3665,7 @@
     if (updateUrl && window.history && window.history.replaceState) {
       var next = new URLSearchParams();
       if (state.breweries.length) { next.set("brewery", state.breweries.join(",")); }
+      if (matchAll()) { next.set("match", "all"); }
       if (state.kind) { next.set("kind", state.kind); }
       if (state.source) { next.set("source", state.source); }
       if (state.product) { next.set("product", state.product); }
@@ -3619,7 +3678,7 @@
   }
 
   // すべて開く・すべて閉じる(上と下で同じ動き。隠れている県・国も一緒に開け閉めする)
-  Array.prototype.forEach.call(document.querySelectorAll(".stores-fold-btn"), function (button) {
+  Array.prototype.forEach.call(document.querySelectorAll(".stores-fold-btn[data-fold]"), function (button) {
     button.addEventListener("click", function () {
       var open = button.getAttribute("data-fold") === "open";
       prefs.forEach(function (pref) { pref.open = open; });
@@ -3644,9 +3703,24 @@
   });
   document.getElementById("stores-brewery-clear").addEventListener("click", function () {
     state.breweries = [];
+    state.all = false;
     apply(true);
     form.querySelector(".stores-brewery-pick > summary").focus();  // 押せなくなるボタンから、見出しへ
   });
+  matchButtons.forEach(function (button) {
+    button.addEventListener("click", function () { state.all = button.getAttribute("data-match") === "all"; apply(true); });
+  });
+  // 一覧の上下の「続きがあります」。開いたとき・動かしたとき・幅や文字の大きさが変わったときに見直す
+  var options = document.getElementById("stores-brewery-options");
+  function updateFades() {
+    var box = options.parentNode;
+    box.querySelector(".is-top").classList.toggle("is-off", options.scrollTop <= 4);
+    box.querySelector(".is-bottom").classList.toggle("is-off", options.scrollTop + options.clientHeight >= options.scrollHeight - 4);
+  }
+  options.addEventListener("scroll", updateFades, { passive: true });
+  form.querySelector(".stores-brewery-pick").addEventListener("toggle", updateFades);
+  window.addEventListener("resize", updateFades);
+  if (document.fonts && document.fonts.ready) { document.fonts.ready.then(updateFades); }
   var moreButton = document.getElementById("recent-more");
   if (moreButton) { moreButton.addEventListener("click", function () { recentExpanded = true; apply(false); }); }
   form.hidden = false;
