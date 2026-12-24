@@ -3406,7 +3406,7 @@
   var missing = box.querySelector(".stores-map-missing");
   var abroad = box.querySelector(".stores-map-abroad");
   var CONTROL_SIDE = 56;  // 右の拡大・縮小ボタンの分(ポップアップを重ねない)
-  var stores = Array.prototype.slice.call(document.querySelectorAll(".store:not(.is-closed)"));
+  var stores = Array.prototype.slice.call(document.querySelectorAll(".store:not(.is-closed):not(.is-ended-only)"));
   var breweries = [];  // 絞り込みで選ばれている醸造所(ピンの種別は、選んだ醸造所の中で決める)
   var map = null;
   var pins = null;
@@ -3634,13 +3634,19 @@
     var productNone = document.getElementById("products-none");
     if (productNone) { productNone.hidden = productShown !== 0; }
   }
-  function closedNote(count) { return count ? " (うち閉業" + count + "店)" : ""; }
+  // 店の数の内訳。閉業と、終わった期間限定だけの店(0店のほうは出さない)
+  function closedNote(closed, ended) {
+    var parts = [];
+    if (closed) { parts.push("閉業" + closed + "店"); }
+    if (ended) { parts.push("期間限定の終了" + ended + "店"); }
+    return parts.length ? " (うち" + parts.join("・") + ")" : "";
+  }
   // 小見出し(海外・市区町村)の数を、見えている店の数にする。店が無くなったら隠す
   function recount(key) {
     Array.prototype.forEach.call(document.querySelectorAll(".stores-" + key), function (box) {
       var shown = box.querySelectorAll(".store:not([hidden])").length;
       box.querySelector(".stores-" + key + "-count").textContent = shown;
-      box.querySelector(".stores-" + key + "-closed").textContent = closedNote(box.querySelectorAll(".store.is-closed:not([hidden])").length);
+      box.querySelector(".stores-" + key + "-closed").textContent = closedNote(box.querySelectorAll(".store.is-closed:not([hidden])").length, box.querySelectorAll(".store.is-ended-only:not([hidden])").length);
       box.hidden = shown === 0;
     });
   }
@@ -3667,16 +3673,19 @@
     applyBoards();
     var total = 0;
     var closedTotal = 0;
+    var endedTotal = 0;
     prefs.forEach(function (pref, index) {
       var shown = 0;
       var shownClosed = 0;
+      var shownEnded = 0;
       Array.prototype.forEach.call(pref.querySelectorAll(".store"), function (store) {
         var ok = matches(store);
         store.hidden = !ok;
-        if (ok) { shown += 1; if (store.classList.contains("is-closed")) { shownClosed += 1; } }
+        if (ok) { shown += 1; if (store.classList.contains("is-closed")) { shownClosed += 1; } if (store.classList.contains("is-ended-only")) { shownEnded += 1; } }
       });
-      pref.querySelector(".stores-pref-closed").textContent = closedNote(shownClosed);
+      pref.querySelector(".stores-pref-closed").textContent = closedNote(shownClosed, shownEnded);
       closedTotal += shownClosed;
+      endedTotal += shownEnded;
       pref.hidden = shown === 0;
       pref.querySelector(".stores-pref-count").textContent = shown;
       var limitedBadge = pref.querySelector("summary .badge-limited");
@@ -3693,7 +3702,7 @@
     if (storesNone) { storesNone.hidden = total !== 0; }
     Array.prototype.forEach.call(document.querySelectorAll(".stores-fold-bar"), function (bar) { bar.hidden = total === 0; });
     Array.prototype.forEach.call(document.querySelectorAll(".stores-fold-all"), function (buttons) { buttons.hidden = false; });
-    var found = total ? total + "店が見つかりました" + closedNote(closedTotal) : !active ? "" : onlyBrewery ? (state.breweries.length > 1 ? "選んだ" : "この") + "醸造所の店は、このページの一覧にはまだありません" : "条件に合う店はありません";
+    var found = total ? total + "店が見つかりました" + closedNote(closedTotal, endedTotal) : !active ? "" : onlyBrewery ? (state.breweries.length > 1 ? "選んだ" : "この") + "醸造所の店は、このページの一覧にはまだありません" : "条件に合う店はありません";
     if (result.textContent !== found) { result.textContent = found; }  // 開いた直後は同じ文なので書き換えない(読み上げが重ならない)
     Array.prototype.forEach.call(document.querySelectorAll(".stores-brewery-lists"), function (el) { el.hidden = state.breweries.indexOf(el.getAttribute("data-lists")) === -1; });
     breweryBoxes.forEach(function (box) { box.checked = state.breweries.indexOf(box.value) !== -1; });
