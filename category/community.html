@@ -865,12 +865,13 @@
   .agenda-date {
     flex: 0 0 9em;
   }
-  /* 実施期間が複数ある情報の予定一覧: 日付の列に期間ごとのバッジを縦に並べる(列は少し広げる。狭い画面では日付を本文の上に積み、バッジは横に並べる) */
+  /* 実施期間が複数ある情報の予定一覧: 日付の列に期間ごとのバッジを縦に並べる(列は少し広げる) */
   .agenda-item.agenda-item-multi .agenda-date { flex: 0 0 11.5em; }
+  /* 600px以下は全項目で日付のバッジを本文の上に置き、本文を横幅いっぱいにする。バッジは横に並べて折り返す(2026-12-28、ユーザー指示) */
   @media (max-width: 600px) {
-    .agenda-item.agenda-item-multi { flex-direction: column; gap: 0.3rem; }
-    .agenda-item.agenda-item-multi .agenda-date { flex: 0 0 auto; }
-    .agenda-item.agenda-item-multi .badge-cal-list { flex-direction: row; flex-wrap: wrap; }
+    .agenda-item, .agenda-item.agenda-item-multi { flex-direction: column; gap: 0.3rem; }
+    .agenda-item .agenda-date, .agenda-item.agenda-item-multi .agenda-date { flex: 0 0 auto; }
+    .agenda-item .badge-cal-list { flex-direction: row; flex-wrap: wrap; }
   }
   .agenda-body {
     display: flex;
@@ -1037,13 +1038,14 @@
     scroll-margin-top: 3.5rem;
   }
   li.entry:last-child { border-bottom: none; }
-  /* 実施期間が複数ある情報のカード: 日付の列(公開日の下)に期間ごとのバッジを縦に並べる。日付の列は少し広げる(最長のバッジが収まる幅)。
-     狭い画面では日付の列が本文の上に積まれ、バッジは横に並んで折り返す */
+  /* 実施期間が複数ある情報のカード: 日付の列(公開日の下)に期間ごとのバッジを縦に並べる。日付の列は少し広げる(最長のバッジが収まる幅) */
   li.entry.entry-multi-period .entry-date { flex: 0 0 11.5em; }
+  /* 600px以下は全部の情報で、NEW・日付・更新日・実施期間のチップを本文の上に横に並べ(折り返す)、本文を横幅いっぱいにする(2026-12-28、ユーザー指示) */
   @media (max-width: 600px) {
-    li.entry.entry-multi-period { flex-direction: column; gap: 0.35rem; }
-    li.entry.entry-multi-period .entry-date { flex: 0 0 auto; }
-    li.entry.entry-multi-period .badge-cal-list { flex-direction: row; flex-wrap: wrap; }
+    li.entry, li.entry.entry-multi-period { flex-direction: column; gap: 0.35rem; }
+    li.entry .entry-date, li.entry.entry-multi-period .entry-date { flex: 0 0 auto; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+    li.entry .entry-date-group { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 0.6rem; }
+    li.entry .badge-cal-list { flex-direction: row; flex-wrap: wrap; }
   }
   .entries-more {
     margin: 0.6rem 0 0.2rem;
@@ -1094,7 +1096,7 @@
     text-decoration: underline;
     margin-right: 0.5rem;
   }
-  /* 参照リンクの折りたたみ(6件以上のとき、先頭5件の後ろ。entry_render.LINKS_VISIBLE)。JS無しの details。
+  /* 参照リンクの折りたたみ(11件以上のとき、メインリンク以外の全部。entry_render.LINKS_COLLAPSE_OVER)。JS無しの details。
      リンクと同じ行の流れに置き、開くと残りのリンクが続けて並ぶ */
   .source-links-more,
   .source-links-more > summary {
@@ -1104,14 +1106,30 @@
     cursor: pointer;
     color: var(--indigo-deep);
     font-size: inherit;
-    text-decoration: underline dotted;
     margin-right: 0.5rem;
     list-style: none;
   }
+  /* ショートのリンクが2本以上の情報は1つにまとめ、押すと番号のリンクが開く(entry_render.render_shorts_group) */
+  .source-links-shorts,
+  .source-links-shorts > summary { display: inline; }
+  .source-links-shorts-toggle { cursor: pointer; margin-right: 0.5rem; list-style: none; }
+  .source-links-shorts-toggle::-webkit-details-marker { display: none; }
+  .source-links-shorts-toggle::before { content: "▸ "; }
+  .source-links-shorts[open] > .source-links-shorts-toggle::before { content: "▾ "; }
+  .source-links-shorts-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 2px; }
+  /* 「ほか◯件のリンク」とまとめたショートは、下線の無い薄い indigo の角丸の四角。開閉の印は左(2026-12-28、ユーザー指示) */
+  .source-links-more-toggle, .source-links-shorts-toggle { background: var(--tint-indigo-12); border-radius: 6px; padding: 0 8px; text-decoration: none; white-space: nowrap; }
+  .source-links-more-toggle:hover, .source-links-shorts-toggle:hover { filter: brightness(0.95); }
+  /* 同じ情報源をまとめた「名前 (1 2 3)」(entry_render.render_source_group) */
+  .source-group { display: inline-block; max-width: 100%; margin-right: 0.5rem; }  /* まとまりごと折り返す(1行に収まらないときだけ中で折り返す) */
+  .source-group .source-num { padding: 0 0.15em; margin-right: 0; }
+  .source-paren { white-space: nowrap; }
+  .source-group .source-num.link-dead { text-decoration: line-through; }
+  .short-numbers .short-number { display: inline-block; min-width: 1.6em; text-align: center; margin-right: 0.25rem; }
+  .short-numbers .short-number.link-dead { text-decoration: line-through; }
   .source-links-more-toggle::-webkit-details-marker { display: none; }
   .source-links-more-toggle::before { content: "▸ "; }
   .source-links-more[open] > .source-links-more-toggle::before { content: "▾ "; }
-  .source-links-more-toggle:hover { background: var(--tint-indigo-12); border-radius: 2px; }
   .source-links-more-toggle:focus-visible { outline: 2px solid var(--indigo); outline-offset: 2px; border-radius: 2px; }
   .icon-inline-source {
     width: 1em;
@@ -1119,6 +1137,7 @@
     vertical-align: -0.15em;
     margin-right: 0.15em;
   }
+  .icon-inline-source.icon-pr { width: 1.55em; height: 0.85em; vertical-align: -0.03em; }  /* 参照リンクの PR は横長にして、文字の高さをほかのアイコンに合わせる */
   .entry-source-link:hover,
   .agenda-source-link:hover,
   .lede-quote a:hover,
@@ -1531,7 +1550,7 @@
           <div class="entry-date"><span class="entry-date-group"><span class="entry-date-row">2026年11月30日</span></span></div>
           <div class="entry-body">
             <a class="entry-title" href="https://x.com/tohokudaikonsei/status/2127236186246881398" target="_blank" rel="noopener noreferrer">姉妹店「蔵藍」が東北大学混声合唱団の第67回定期演奏会に協賛<span class="visually-hidden">(新しいタブで開く)</span></a>
-            <span class="entry-source" role="group" aria-label="姉妹店「蔵藍」が東北大学混声合唱団の第67回定期演奏会に協賛の関連情報"><a class="entry-brewery entry-brewery-other" href="../brewery/fermenteria.html">Fermenteria</a><a class="entry-source-link" href="https://x.com/tohokudaikonsei/status/2127236186246881398" target="_blank" rel="noopener noreferrer" title="X(@tohokudaikonsei)"><svg class="icon-inline-source" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/></svg>@tohokudaikonsei<span class="visually-hidden">(新しいタブで開く)</span></a><a class="entry-source-link" href="https://x.com/tohokudaikonsei/status/2134846325732544558" target="_blank" rel="noopener noreferrer" title="X(@tohokudaikonsei)">続報<span class="visually-hidden">(新しいタブで開く)</span></a></span>
+            <span class="entry-source" role="group" aria-label="姉妹店「蔵藍」が東北大学混声合唱団の第67回定期演奏会に協賛の関連情報"><a class="entry-brewery entry-brewery-other" href="../brewery/fermenteria.html">Fermenteria</a><span class="source-group"><svg class="icon-inline-source" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/></svg>@tohokudaikonsei <span class="source-paren">(<a class="entry-source-link source-num" href="https://x.com/tohokudaikonsei/status/2127236186246881398" target="_blank" rel="noopener noreferrer" title="X(@tohokudaikonsei) 1" aria-label="X(@tohokudaikonsei) 1(新しいタブで開く)">1</a></span> <span class="source-paren"><a class="entry-source-link source-num" href="https://x.com/tohokudaikonsei/status/2134846325732544558" target="_blank" rel="noopener noreferrer" title="X(@tohokudaikonsei) 2" aria-label="X(@tohokudaikonsei) 2(新しいタブで開く)">2</a>)</span></span></span>
             <p class="entry-summary">東北大学混声合唱団が、第67回定期演奏会の協賛店として、Fermenteriaの姉妹店「発酵ごはんとクラフトドリンク 蔵藍(くらん)」(イオンモール仙台上杉1階)を紹介した。発酵を活かした定食や丼物、小皿料理を出していて、日本酒やクラフトサケ、ノンアルコールの糀ドリンクを少しずつ楽しめるという。</p>
             
             
@@ -1542,7 +1561,7 @@
           <div class="entry-date"><span class="entry-date-group"><span class="entry-date-row">2026年9月29日</span></span></div>
           <div class="entry-body">
             <a class="entry-title" href="https://prtimes.jp/main/html/rd/p/000000063.000097044.html" target="_blank" rel="noopener noreferrer">合弁会社「男鹿まち企画」が地域共創型私募債「男鹿まち債」で6,000万円を調達<span class="visually-hidden">(新しいタブで開く)</span></a>
-            <span class="entry-source" role="group" aria-label="合弁会社「男鹿まち企画」が地域共創型私募債「男鹿まち債」で6,000万円を調達の関連情報"><a class="entry-brewery" href="../brewery/ine_to_agave.html">稲アガ</a><a class="entry-source-link" href="https://prtimes.jp/main/html/rd/p/000000063.000097044.html" target="_blank" rel="noopener noreferrer" title="プレスリリース(PR TIMES)">プレスリリース(PR TIMES)<span class="visually-hidden">(新しいタブで開く)</span></a></span>
+            <span class="entry-source" role="group" aria-label="合弁会社「男鹿まち企画」が地域共創型私募債「男鹿まち債」で6,000万円を調達の関連情報"><a class="entry-brewery" href="../brewery/ine_to_agave.html">稲アガ</a><a class="entry-source-link" href="https://prtimes.jp/main/html/rd/p/000000063.000097044.html" target="_blank" rel="noopener noreferrer" title="プレスリリース(PR TIMES、稲とアガベ株式会社)"><span class="visually-hidden">プレスリリース </span><svg class="icon-inline-source icon-pr" viewBox="1.5 6.5 21 11.5" aria-hidden="true"><text x="12" y="17.5" text-anchor="middle" font-size="15" font-weight="700" font-family="Arial, sans-serif" fill="currentColor" letter-spacing="-0.5">PR</text></svg>PR TIMES、稲とアガベ株式会社<span class="visually-hidden">(新しいタブで開く)</span></a></span>
             <p class="entry-summary">稲とアガベとNEWLOCALの合弁会社「男鹿まち企画」が、地域共創型私募債「男鹿まち債」(満期10年・利率は固定1.0%+事業売上連動分)を発行し6,000万円を調達。資金は旧・進藤鉄工所をリノベーションした食の交流拠点「CADAR」の整備に充てる。保有者には男鹿での保有者総会への招待などの非金銭リターンも用意。</p>
             
             
@@ -1550,10 +1569,10 @@
         </li>
 
         <li class="entry">
-          <div class="entry-date"><span class="entry-date-group"><span class="entry-date-row">2026年9月29日</span></span><a class="badge-cal" href="https://www.google.com/calendar/render?action=TEMPLATE&amp;text=%E3%80%90%E5%B9%B3%E5%85%AD%E3%80%91%E3%80%8C%E3%81%B2%E3%81%A5%E3%82%81%E5%86%99%E7%9C%9F%E5%B1%952026%E3%80%8D%E3%82%92%E6%97%A5%E8%A9%B0%E5%B9%B3%E4%BA%95%E9%82%B8%E3%81%A7%E9%96%8B%E5%82%AC%2811%2F9-15%29&amp;dates=20261109%2F20261116&amp;details=%E5%B9%B3%E5%85%AD%E9%86%B8%E9%80%A0%E3%81%AE%E9%96%A2%E9%80%A3%E6%96%BD%E8%A8%AD%E3%80%8C%E6%97%A5%E8%A9%B0%E5%B9%B3%E4%BA%95%E9%82%B8%E3%80%8D%E3%81%A8%E3%80%81%E5%9C%B0%E5%85%83%E3%81%AE%E8%80%81%E8%88%97%E5%86%99%E7%9C%9F%E9%A4%A8%E3%80%8C%E7%95%A0%E5%B1%B1%E5%86%99%E7%9C%9F%E9%A4%A8%E3%80%8D%E3%81%AE%E3%82%B3%E3%83%A9%E3%83%9C%E3%83%AC%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E3%81%AB%E3%82%88%E3%82%8B%E3%80%81%E8%AA%B0%E3%81%A7%E3%82%82%E5%8F%82%E5%8A%A0%E3%81%A7%E3%81%8D%E3%82%8B%E3%80%8C%E3%81%B2%E3%81%A5%E3%82%81%E5%86%99%E7%9C%9F%E5%B1%952026%E3%80%8D%E3%82%9211%E6%9C%889%E6%97%A5%28%E6%9C%88%29%E3%80%9C15%E6%97%A5%28%E6%97%A5%29%E3%81%AB%E9%96%8B%E5%82%AC%E3%80%82%E3%83%86%E3%83%BC%E3%83%9E%E3%81%AF%E3%80%8C%E3%82%8F%E3%81%9F%E3%81%97%E3%81%AE%E5%A5%BD%E3%81%8D%E3%81%AA%E7%B4%AB%E6%B3%A2%E3%80%8D%E3%80%82%E6%8A%80%E8%A1%93%E3%82%84%E5%87%BA%E6%9D%A5%E6%A0%84%E3%81%88%E3%82%92%E7%AB%B6%E3%81%86%E3%82%82%E3%81%AE%E3%81%A7%E3%81%AF%E3%81%AA%E3%81%8F%E3%80%81%E6%97%A5%E3%80%85%E3%81%AE%E6%9A%AE%E3%82%89%E3%81%97%E3%81%AE%E4%B8%AD%E3%81%A7%E6%92%AE%E3%81%A3%E3%81%9F%E7%B4%AB%E6%B3%A2%E3%81%AE%E5%A5%BD%E3%81%8D%E3%81%AA%E5%85%89%E6%99%AF%E3%82%92%E5%8B%9F%E9%9B%86%E3%81%97%E3%80%81%E3%83%97%E3%83%AA%E3%83%B3%E3%83%88%E3%83%BB%E5%B1%95%E7%A4%BA%E3%81%99%E3%82%8B%E3%80%82%E5%86%99%E7%9C%9F%E3%82%A8%E3%83%B3%E3%83%88%E3%83%AA%E3%83%BC%E3%81%AE%E5%8F%97%E4%BB%98%E7%B7%A0%E5%88%87%E3%81%AF9%E6%9C%8830%E6%97%A5%28%E4%BB%95%E4%B8%8A%E3%81%92%E3%82%B5%E3%82%A4%E3%82%BA%E3%81%AB%E3%82%88%E3%82%8A1%2C200%E5%86%86%E3%80%9C3%2C000%E5%86%86%29%E3%80%82%0A%0A%E3%83%AA%E3%83%B3%E3%82%AF%0A%E5%85%AC%E5%BC%8F%E3%82%B5%E3%82%A4%E3%83%88%28hiraroku.com%29%3A+https%3A%2F%2Fwww.hiraroku.com%2Fhizumephotofestival%0AX%28%40HIRA6kiku%29%3A+https%3A%2F%2Fx.com%2FHIRA6kiku%2Fstatus%2F2104814479276212393" target="_blank" rel="noopener noreferrer" title="Googleカレンダーに追加" aria-label="Googleカレンダーに追加: 「ひづめ写真展2026」を日詰平井邸で開催(11/9-15)(2026年11月9日〜15日)(新しいタブで開く)">📅 2026年11月9日〜15日</a></div>
+          <div class="entry-date"><span class="entry-date-group"><span class="entry-date-row">2026年9月29日</span></span><a class="badge-cal" href="https://www.google.com/calendar/render?action=TEMPLATE&amp;text=%E3%80%90%E5%B9%B3%E5%85%AD%E3%80%91%E3%80%8C%E3%81%B2%E3%81%A5%E3%82%81%E5%86%99%E7%9C%9F%E5%B1%952026%E3%80%8D%E3%82%92%E6%97%A5%E8%A9%B0%E5%B9%B3%E4%BA%95%E9%82%B8%E3%81%A7%E9%96%8B%E5%82%AC%2811%2F9-15%29&amp;dates=20261109%2F20261116&amp;details=%E5%B9%B3%E5%85%AD%E9%86%B8%E9%80%A0%E3%81%AE%E9%96%A2%E9%80%A3%E6%96%BD%E8%A8%AD%E3%80%8C%E6%97%A5%E8%A9%B0%E5%B9%B3%E4%BA%95%E9%82%B8%E3%80%8D%E3%81%A8%E3%80%81%E5%9C%B0%E5%85%83%E3%81%AE%E8%80%81%E8%88%97%E5%86%99%E7%9C%9F%E9%A4%A8%E3%80%8C%E7%95%A0%E5%B1%B1%E5%86%99%E7%9C%9F%E9%A4%A8%E3%80%8D%E3%81%AE%E3%82%B3%E3%83%A9%E3%83%9C%E3%83%AC%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E3%81%AB%E3%82%88%E3%82%8B%E3%80%81%E8%AA%B0%E3%81%A7%E3%82%82%E5%8F%82%E5%8A%A0%E3%81%A7%E3%81%8D%E3%82%8B%E3%80%8C%E3%81%B2%E3%81%A5%E3%82%81%E5%86%99%E7%9C%9F%E5%B1%952026%E3%80%8D%E3%82%9211%E6%9C%889%E6%97%A5%28%E6%9C%88%29%E3%80%9C15%E6%97%A5%28%E6%97%A5%29%E3%81%AB%E9%96%8B%E5%82%AC%E3%80%82%E3%83%86%E3%83%BC%E3%83%9E%E3%81%AF%E3%80%8C%E3%82%8F%E3%81%9F%E3%81%97%E3%81%AE%E5%A5%BD%E3%81%8D%E3%81%AA%E7%B4%AB%E6%B3%A2%E3%80%8D%E3%80%82%E6%8A%80%E8%A1%93%E3%82%84%E5%87%BA%E6%9D%A5%E6%A0%84%E3%81%88%E3%82%92%E7%AB%B6%E3%81%86%E3%82%82%E3%81%AE%E3%81%A7%E3%81%AF%E3%81%AA%E3%81%8F%E3%80%81%E6%97%A5%E3%80%85%E3%81%AE%E6%9A%AE%E3%82%89%E3%81%97%E3%81%AE%E4%B8%AD%E3%81%A7%E6%92%AE%E3%81%A3%E3%81%9F%E7%B4%AB%E6%B3%A2%E3%81%AE%E5%A5%BD%E3%81%8D%E3%81%AA%E5%85%89%E6%99%AF%E3%82%92%E5%8B%9F%E9%9B%86%E3%81%97%E3%80%81%E3%83%97%E3%83%AA%E3%83%B3%E3%83%88%E3%83%BB%E5%B1%95%E7%A4%BA%E3%81%99%E3%82%8B%E3%80%82%E5%86%99%E7%9C%9F%E3%82%A8%E3%83%B3%E3%83%88%E3%83%AA%E3%83%BC%E3%81%AE%E5%8F%97%E4%BB%98%E7%B7%A0%E5%88%87%E3%81%AF9%E6%9C%8830%E6%97%A5%28%E4%BB%95%E4%B8%8A%E3%81%92%E3%82%B5%E3%82%A4%E3%82%BA%E3%81%AB%E3%82%88%E3%82%8A1%2C200%E5%86%86%E3%80%9C3%2C000%E5%86%86%29%E3%80%82%0A%0A%E3%83%AA%E3%83%B3%E3%82%AF%0A%E5%85%AC%E5%BC%8F%E3%82%B5%E3%82%A4%E3%83%88%3A+https%3A%2F%2Fwww.hiraroku.com%2Fhizumephotofestival%0AX%28%40HIRA6kiku%29%3A+https%3A%2F%2Fx.com%2FHIRA6kiku%2Fstatus%2F2104814479276212393" target="_blank" rel="noopener noreferrer" title="Googleカレンダーに追加" aria-label="Googleカレンダーに追加: 「ひづめ写真展2026」を日詰平井邸で開催(11/9-15)(2026年11月9日〜15日)(新しいタブで開く)">📅 2026年11月9日〜15日</a></div>
           <div class="entry-body">
             <a class="entry-title" href="https://www.hiraroku.com/hizumephotofestival" target="_blank" rel="noopener noreferrer">「ひづめ写真展2026」を日詰平井邸で開催(11/9-15)<span class="visually-hidden">(新しいタブで開く)</span></a>
-            <span class="entry-source" role="group" aria-label="「ひづめ写真展2026」を日詰平井邸で開催(11/9-15)の関連情報"><a class="entry-brewery" href="../brewery/hiraroku.html">平六</a><a class="entry-source-link" href="https://www.hiraroku.com/hizumephotofestival" target="_blank" rel="noopener noreferrer" title="公式サイト(hiraroku.com)">公式サイト(hiraroku.com)<span class="visually-hidden">(新しいタブで開く)</span></a><a class="entry-source-link" href="https://x.com/HIRA6kiku/status/2104814479276212393" target="_blank" rel="noopener noreferrer" title="X(@HIRA6kiku)"><svg class="icon-inline-source" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/></svg>@HIRA6kiku<span class="visually-hidden">(新しいタブで開く)</span></a></span>
+            <span class="entry-source" role="group" aria-label="「ひづめ写真展2026」を日詰平井邸で開催(11/9-15)の関連情報"><a class="entry-brewery" href="../brewery/hiraroku.html">平六</a><a class="entry-source-link" href="https://www.hiraroku.com/hizumephotofestival" target="_blank" rel="noopener noreferrer" title="公式サイト">公式サイト<span class="visually-hidden">(新しいタブで開く)</span></a><a class="entry-source-link" href="https://x.com/HIRA6kiku/status/2104814479276212393" target="_blank" rel="noopener noreferrer" title="X(@HIRA6kiku)"><svg class="icon-inline-source" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/></svg>@HIRA6kiku<span class="visually-hidden">(新しいタブで開く)</span></a></span>
             <p class="entry-summary">平六醸造の関連施設「日詰平井邸」と、地元の老舗写真館「畠山写真館」のコラボレーションによる、誰でも参加できる「ひづめ写真展2026」を11月9日(月)〜15日(日)に開催。テーマは「わたしの好きな紫波」。技術や出来栄えを競うものではなく、日々の暮らしの中で撮った紫波の好きな光景を募集し、プリント・展示する。写真エントリーの受付締切は9月30日(仕上げサイズにより1,200円〜3,000円)。</p>
             
             
@@ -1564,7 +1583,7 @@
           <div class="entry-date"><span class="entry-date-group"><span class="entry-date-row">2026年8月13日</span></span></div>
           <div class="entry-body">
             <a class="entry-title" href="https://prtimes.jp/main/html/rd/p/000000059.000097044.html" target="_blank" rel="noopener noreferrer">稲とアガベとNEWLOCALの合弁会社「男鹿まち企画」が男鹿市複合交流施設整備の「基本構想」を策定<span class="visually-hidden">(新しいタブで開く)</span></a>
-            <span class="entry-source" role="group" aria-label="稲とアガベとNEWLOCALの合弁会社「男鹿まち企画」が男鹿市複合交流施設整備の「基本構想」を策定の関連情報"><a class="entry-brewery" href="../brewery/ine_to_agave.html">稲アガ</a><a class="entry-source-link" href="https://prtimes.jp/main/html/rd/p/000000059.000097044.html" target="_blank" rel="noopener noreferrer" title="プレスリリース(PR TIMES)">プレスリリース(PR TIMES)<span class="visually-hidden">(新しいタブで開く)</span></a></span>
+            <span class="entry-source" role="group" aria-label="稲とアガベとNEWLOCALの合弁会社「男鹿まち企画」が男鹿市複合交流施設整備の「基本構想」を策定の関連情報"><a class="entry-brewery" href="../brewery/ine_to_agave.html">稲アガ</a><a class="entry-source-link" href="https://prtimes.jp/main/html/rd/p/000000059.000097044.html" target="_blank" rel="noopener noreferrer" title="プレスリリース(PR TIMES、稲とアガベ株式会社)"><span class="visually-hidden">プレスリリース </span><svg class="icon-inline-source icon-pr" viewBox="1.5 6.5 21 11.5" aria-hidden="true"><text x="12" y="17.5" text-anchor="middle" font-size="15" font-weight="700" font-family="Arial, sans-serif" fill="currentColor" letter-spacing="-0.5">PR</text></svg>PR TIMES、稲とアガベ株式会社<span class="visually-hidden">(新しいタブで開く)</span></a></span>
             <p class="entry-summary">稲とアガベとNEWLOCALの合弁会社「男鹿まち企画」が、男鹿市が実施したプロポーザルを受託し、図書館機能と屋内こども広場を中核とする「男鹿市複合交流施設整備 基本構想」を策定。588件の市民アンケートと市民ワークショップをもとに、世代を超えて交流できる公共拠点の方向性を示した。</p>
             
             
